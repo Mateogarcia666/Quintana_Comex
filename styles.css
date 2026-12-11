@@ -1133,22 +1133,35 @@ img {
 .gallery-item figcaption span { font-size: 0.85rem; color: #cbd5e1; }
 
 /* =========================================================
-   ANIMACIONES AL SCROLL
+   ANIMACIONES AL SCROLL (reveals unificados)
    ========================================================= */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease var(--reveal-delay, 0ms), transform 0.7s ease var(--reveal-delay, 0ms);
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
 }
+.reveal.in-view { opacity: 1; transform: none; }
 
-.reveal.in-view {
-  opacity: 1;
-  transform: none;
+.reveal-clip {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1s cubic-bezier(0.77, 0, 0.18, 1) var(--reveal-delay, 0ms);
 }
+.reveal-clip.in-view { clip-path: inset(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  /* Con "reducir movimiento": solo fundido suave, sin desplazamientos */
+  .reveal,
+  .reveal-clip { opacity: 0; transform: none; clip-path: none; transition: opacity 0.6s ease var(--reveal-delay, 0ms); }
+  .reveal.in-view,
+  .reveal-clip.in-view { opacity: 1; }
   .hero-slide.is-active img { animation: none; }
+  .hero-slides,
+  .hero-content,
+  .gallery-item img { transform: none !important; }
+  .gallery-item img { scale: 1; }
+  .route-marker::after { animation: none; }
 }
 
 @media (max-width: 992px) {
@@ -1218,4 +1231,443 @@ img {
 @media (max-width: 768px) {
   .marquee { padding: 0.9rem 0; }
   .marquee-track { animation-duration: 32s; }
+}
+
+/* =========================================================
+   BARRA DE PROGRESO DE LECTURA
+   ========================================================= */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1100;
+  background: linear-gradient(90deg, var(--blue-primary), var(--celeste-bright));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* =========================================================
+   NAV: SECCIÓN ACTUAL
+   ========================================================= */
+.nav-links a.is-current:not(.nav-cta) { color: var(--celeste); }
+.nav-links a.is-current:not(.nav-cta)::after { width: 100%; }
+
+/* =========================================================
+   PARALLAX (HERO Y GALERÍA)
+   ========================================================= */
+.hero-slides { inset: -14% 0; will-change: transform; }
+.hero-content { will-change: transform, opacity; }
+
+.gallery-item img {
+  scale: 1.18;
+  transition: scale 0.6s ease;
+  will-change: transform;
+}
+.gallery-item:hover img { scale: 1.26; }
+
+/* =========================================================
+   RUTA LOGÍSTICA (PROCESO EN 4 PASOS)
+   ========================================================= */
+.process-steps { position: relative; }
+
+.route {
+  position: absolute;
+  width: 4px;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.route svg { display: block; overflow: visible; }
+
+.route-base {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+}
+.route-line {
+  fill: none;
+  stroke: var(--celeste-bright);
+  stroke-width: 3;
+  stroke-linecap: butt;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.route-marker {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--celeste-bright);
+  will-change: transform;
+}
+.route-marker::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--celeste-bright);
+  opacity: 0;
+  animation: route-pulse 1.8s ease-out infinite;
+}
+@keyframes route-pulse {
+  0%   { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.step-num {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Estados (solo si JS activó la ruta) */
+.is-route .step-num { opacity: 0.55; transform: scale(0.9); }
+.is-route .step h4,
+.is-route .step p { opacity: 0.55; transition: opacity 0.5s ease; }
+
+.is-route .step.is-passed .step-num {
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 0 18px rgba(56, 189, 248, 0.55);
+}
+.is-route .step.is-passed h4,
+.is-route .step.is-passed p { opacity: 1; }
+
+
+/* =========================================================
+   INTRO CINEMATOGRÁFICA + CORTINA DIVIDIDA
+   ========================================================= */
+body.intro-lock {
+  overflow: hidden;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.intro-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: radial-gradient(circle at 50% 50%, #002b73 0%, #001438 65%, #000b21 100%);
+  transition: transform 1.15s cubic-bezier(0.77, 0, 0.18, 1);
+  will-change: transform;
+}
+
+.intro-curtain-top {
+  top: 0;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.intro-curtain-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.intro-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at center, #000 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 25%, transparent 78%);
+  transition: opacity 0.45s ease;
+}
+
+.intro-scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.12) 50%, transparent 100%);
+  height: 28%;
+  animation: intro-scan 2.2s linear infinite;
+  transition: opacity 0.35s ease;
+}
+
+@keyframes intro-scan {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(460%); }
+}
+
+.intro-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 1.5rem;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-radar {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 2;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--celeste-bright);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 641;
+  stroke-dashoffset: 641;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+}
+
+.ring-dashed {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.35);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 8;
+  transform-origin: 110px 110px;
+  animation: intro-spin 12s linear infinite;
+}
+
+@keyframes intro-spin {
+  to { transform: rotate(360deg); }
+}
+
+.intro-logo-pill {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.14), 0 18px 45px rgba(0, 0, 0, 0.45);
+  animation: intro-logo-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-logo-pill img {
+  width: 122px;
+  height: auto;
+  object-fit: contain;
+}
+
+@keyframes intro-logo-in {
+  from { opacity: 0; transform: scale(0.82); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.intro-telemetry {
+  width: min(320px, 82vw);
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.intro-route {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--celeste-bright);
+  margin-bottom: 0.65rem;
+  text-transform: uppercase;
+}
+
+.intro-bar-wrap {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+
+.intro-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--celeste), var(--celeste-bright), #ffffff);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+}
+
+.intro-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.intro-meta strong {
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-skip {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.intro-skip:hover {
+  background: rgba(56, 189, 248, 0.2);
+  color: #ffffff;
+  border-color: var(--celeste-bright);
+}
+
+/* Estado de apertura (cortina dividida) */
+.intro-overlay.is-leaving {
+  pointer-events: none;
+}
+
+.intro-overlay.is-leaving .intro-center,
+.intro-overlay.is-leaving .intro-grid,
+.intro-overlay.is-leaving .intro-scanline,
+.intro-overlay.is-leaving .intro-skip {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.intro-overlay.is-leaving .intro-curtain-top {
+  transform: translateY(-102%);
+}
+
+.intro-overlay.is-leaving .intro-curtain-bottom {
+  transform: translateY(102%);
+}
+
+.intro-overlay.is-done {
+  display: none;
+}
+
+/* =========================================================
+   HERO ANIMADO: CANVAS MOTION-GRAPHICS + COREOGRAFÍA
+   ========================================================= */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-content {
+  z-index: 3;
+}
+
+.hero-controls {
+  z-index: 4;
+}
+
+/* Coreografía de entrada de los textos del Hero */
+body.hero-waiting .hero-badge,
+body.hero-waiting .hero h1,
+body.hero-waiting .hero p,
+body.hero-waiting .hero-actions,
+body.hero-waiting .hero-metrics .metric-card {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+body.hero-ready .hero-badge,
+body.hero-ready .hero h1,
+body.hero-ready .hero p,
+body.hero-ready .hero-actions,
+body.hero-ready .hero-metrics .metric-card {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.hero-ready .hero-badge { transition-delay: 0.05s; }
+body.hero-ready .hero h1 { transition-delay: 0.16s; }
+body.hero-ready .hero p { transition-delay: 0.28s; }
+body.hero-ready .hero-actions { transition-delay: 0.38s; }
+body.hero-ready .hero-metrics .metric-card:nth-child(1) { transition-delay: 0.48s; }
+body.hero-ready .hero-metrics .metric-card:nth-child(2) { transition-delay: 0.56s; }
+body.hero-ready .hero-metrics .metric-card:nth-child(3) { transition-delay: 0.64s; }
+body.hero-ready .hero-metrics .metric-card:nth-child(4) { transition-delay: 0.72s; }
+
+/* Brillo interactivo sutil en las tarjetas del Hero */
+.metric-card {
+  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+@media (max-width: 768px) {
+  /* Oculta el mapa/radar animado en celulares */
+  .hero-canvas {
+    display: none;
+  }
+
+  /* Apila y centra el nombre y los valores en los 3 dólares  */
+  .fx-line {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+  }
 }
