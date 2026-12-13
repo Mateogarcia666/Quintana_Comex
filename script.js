@@ -630,4 +630,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
+  // 10. MODAL DE COTIZACIÓN DEL DÓLAR EN CELULAR
+  const fxOpenBtn = document.getElementById('fxOpenBtn');
+  const fxMenuBtn = document.getElementById('fxMenuBtn');
+  const fxCloseBtn = document.getElementById('fxCloseBtn');
+  const fxBackdrop = document.getElementById('fxBackdrop');
+
+  if (fxBar) {
+    const closeMobileMenu = () => {
+      if (navLinks && menuToggle) {
+        navLinks.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    };
+
+    const openFxModal = () => {
+      closeMobileMenu();
+      fxBar.classList.add('is-open');
+      document.body.classList.add('fx-modal-open');
+      if (fxOpenBtn) fxOpenBtn.setAttribute('aria-expanded', 'true');
+    };
+
+    const closeFxModal = () => {
+      fxBar.classList.remove('is-open');
+      document.body.classList.remove('fx-modal-open');
+      if (fxOpenBtn) fxOpenBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    if (fxOpenBtn) fxOpenBtn.addEventListener('click', openFxModal);
+    if (fxMenuBtn) fxMenuBtn.addEventListener('click', openFxModal);
+    if (fxCloseBtn) fxCloseBtn.addEventListener('click', closeFxModal);
+    if (fxBackdrop) fxBackdrop.addEventListener('click', closeFxModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && fxBar.classList.contains('is-open')) closeFxModal();
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768 && fxBar.classList.contains('is-open')) closeFxModal();
+    });
+  }
+
 });

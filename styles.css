@@ -1671,3 +1671,165 @@ body.hero-ready .hero-metrics .metric-card:nth-child(4) { transition-delay: 0.72
     gap: 0.15rem;
   }
 }
+
+/* =========================================================
+   DÓLAR EN MODAL PARA CELULARES (EN PC SIGUE IGUAL)
+   ========================================================= */
+.navbar-mobile-actions,
+.nav-fx-btn,
+.fx-backdrop,
+.fx-modal-header {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body.fx-modal-open {
+    overflow: hidden;
+  }
+
+  .navbar-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  /* Botón compacto en la navbar móvil */
+  .fx-mobile-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    background: var(--celeste-soft);
+    color: var(--blue-primary);
+    border: 1px solid rgba(0, 136, 232, 0.28);
+    border-radius: 999px;
+    padding: 0.42rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .fx-mobile-trigger:active {
+    transform: scale(0.96);
+    background: #d0ebfd;
+  }
+
+  .fx-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--celeste);
+    box-shadow: 0 0 0 3px rgba(0, 136, 232, 0.2);
+  }
+
+  /* Opción dentro del menú hamburguesa */
+  .nav-fx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--celeste);
+    cursor: pointer;
+  }
+
+  /* Convierte la barra del dólar en modal oculto hasta que se toque */
+  .fx-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: transparent;
+    border-bottom: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .fx-bar.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .fx-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 20, 56, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .fx-inner {
+    position: relative;
+    z-index: 1;
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.25rem 1.15rem;
+    max-width: 390px;
+    box-shadow: 0 24px 50px rgba(0, 15, 45, 0.35);
+    transform: translateY(18px) scale(0.96);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fx-bar.is-open .fx-inner {
+    transform: none;
+  }
+
+  .fx-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .fx-modal-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--celeste);
+    background: var(--celeste-soft);
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    margin-bottom: 0.2rem;
+  }
+
+  .fx-modal-header h3 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+    line-height: 1.2;
+  }
+
+  .fx-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: var(--bg-light);
+    color: var(--blue-dark);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fx-item {
+    padding: 0.8rem 0.25rem;
+  }
+}
