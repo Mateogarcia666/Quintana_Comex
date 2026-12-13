@@ -464,12 +464,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Coordenadas relativas de hubs logísticos (orientados a la derecha en desktop para no tapar el título)
     const hubs = [
       { code: 'ARG', x: 0.62, y: 0.69, main: true },
-      { code: 'URU', x: 0.71, y: 0.63 },
-      { code: 'BRA', x: 0.65, y: 0.34 },
-      { code: 'COL', x: 0.80, y: 0.24 },
-      { code: 'ECU', x: 0.88, y: 0.32 },
-      { code: 'PAR', x: 0.93, y: 0.56 },
-      { code: 'CHL', x: 0.80, y: 0.75 }
+      { code: 'ITA', x: 0.71, y: 0.63 },
+      { code: 'CHN', x: 0.65, y: 0.34 },
+      { code: 'JPN', x: 0.80, y: 0.24 },
+      { code: 'TWN', x: 0.88, y: 0.32 },
+      { code: 'USA', x: 0.93, y: 0.56 },
+      { code: 'MEX', x: 0.80, y: 0.75 }
     ];
 
     const links = [
